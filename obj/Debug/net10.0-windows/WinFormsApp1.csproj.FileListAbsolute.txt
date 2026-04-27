@@ -1,0 +1,16 @@
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\bin\Debug\net10.0-windows\WinFormsApp1.exe
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\bin\Debug\net10.0-windows\WinFormsApp1.deps.json
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\bin\Debug\net10.0-windows\WinFormsApp1.runtimeconfig.json
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\bin\Debug\net10.0-windows\WinFormsApp1.dll
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\bin\Debug\net10.0-windows\WinFormsApp1.pdb
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.Form1.resources
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.csproj.GenerateResource.cache
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.GeneratedMSBuildEditorConfig.editorconfig
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.AssemblyInfoInputs.cache
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.AssemblyInfo.cs
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.csproj.CoreCompileInputs.cache
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.dll
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\refint\WinFormsApp1.dll
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.pdb
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\WinFormsApp1.genruntimeconfig.cache
+D:\university\3rd sem2\Compiler\Project\phase_2\compiler\WinFormsApp1\WinFormsApp1\obj\Debug\net10.0-windows\ref\WinFormsApp1.dll
