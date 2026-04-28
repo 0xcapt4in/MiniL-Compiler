@@ -15,66 +15,93 @@ namespace WinFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
-            string inputString = textBox1.Text;
-
-            string keywords = @"\b(num|text|check|otherwise|until|repeat|then)\b";
-            string identifiers = @"\b[a-zA-Z][a-zA-Z0-9]*\b";
-            string numbers = @"\b[0-9]+\b";
-            string operators = @"(:=|==|!=|[\+\-\*/<>])";
-            string symbols = @"[;\{\}\(\)]";
-
-            string masterPattern = $"{keywords}|{identifiers}|{numbers}|{operators}|{symbols}";
-
-            DataTable dt = new DataTable();
-            dt.Columns.Add("Lexeme");
-            dt.Columns.Add("Token Type");
-
-            MatchCollection matches = Regex.Matches(inputString, masterPattern);
-            List<Token> allTokens = new List<Token>();
-
-            foreach (Match m in matches)
-            {
-                string lex = m.Value.Trim();
-                string type = "";
-
-                if (Regex.IsMatch(lex, keywords)) type = "Keyword";
-                else if (Regex.IsMatch(lex, numbers)) type = "Number";
-                else if (Regex.IsMatch(lex, identifiers)) type = "Identifier";
-                else if (lex == ":=") type = "Assignment_op";
-                else if (lex == "==") type = "Equal_Op";
-                else if (lex == "!=") type = "Not_Equal_Op";
-                else if (lex == "+") type = "Plus_Op";
-                else if (lex == "-") type = "Minus_Op";
-                else if (lex == "*") type = "Multiply_Op";
-                else if (lex == "/") type = "Divide_Op";
-                else if (lex == ">") type = "Greater_Than_Op";
-                else if (lex == "<") type = "Less_Than_Op";
-                else if (lex == ";") type = "Semicolon";
-                else if (lex == "(") type = "Left_Paren";
-                else if (lex == ")") type = "Right_Paren";
-                else if (lex == "{") type = "Left_Brace";
-                else if (lex == "}") type = "Right_Brace";
-                else type = "Unknown";
-
-                allTokens.Add(new Token { Value = lex, Type = type });
-                dt.Rows.Add(lex, type);
-            }
-
-            dataGridView1.DataSource = dt;
-
             try
             {
-                if (allTokens.Count == 0) return;
+                string inputString = textBox1.Text;
+
+                string keywords = @"\b(num|text|check|otherwise|until|repeat|then)\b";
+                string identifiers = @"\b[a-zA-Z][a-zA-Z0-9]*\b";
+                string numbers = @"\b[0-9]+\b";
+                string operators = @"(:=|==|!=|=|[\+\-\*/<>])";
+                string symbols = @"[;\{\}\(\)]";
+                string masterPattern = $"{keywords}|{identifiers}|{numbers}|{operators}|{symbols}";
+
+                DataTable dt = new DataTable();
+                dt.Columns.Add("Lexeme");
+                dt.Columns.Add("Token Type");
+
+                MatchCollection matches = Regex.Matches(inputString, masterPattern);
+                List<Token> allTokens = new List<Token>();
+
+                int lastIndex = 0;
+
+                foreach (Match m in matches)
+                {
+                    // Detect unsupported characters between valid tokens.
+                    string skippedText = inputString.Substring(lastIndex, m.Index - lastIndex);
+                    if (!string.IsNullOrWhiteSpace(skippedText))
+                    {
+                        throw new Exception($"Lexical Error: Unknown token '{skippedText.Trim()}'");
+                    }
+
+                    string lex = m.Value.Trim();
+                    string type = GetTokenType(lex, keywords, numbers, identifiers);
+
+                    allTokens.Add(new Token { Value = lex, Type = type });
+                    dt.Rows.Add(lex, type);
+
+                    lastIndex = m.Index + m.Length;
+                }
+
+                // Detect unsupported characters after the last valid token.
+                if (lastIndex < inputString.Length)
+                {
+                    string remainingText = inputString.Substring(lastIndex);
+                    if (!string.IsNullOrWhiteSpace(remainingText))
+                    {
+                        throw new Exception($"Lexical Error: Unknown token '{remainingText.Trim()}'");
+                    }
+                }
+
+                dataGridView1.DataSource = dt;
+
+                if (allTokens.Count == 0)
+                {
+                    MessageBox.Show("Please enter MiniL code first.", "Empty Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
                 MiniLParser parser = new MiniLParser(allTokens);
                 parser.ParseProgram();
 
-                MessageBox.Show("Success: Your minil code is correct!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Success: Your MiniL code is correct!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Syntax Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private string GetTokenType(string lex, string keywords, string numbers, string identifiers)
+        {
+            if (Regex.IsMatch(lex, keywords)) return "Keyword";
+            if (Regex.IsMatch(lex, numbers)) return "Number";
+            if (Regex.IsMatch(lex, identifiers)) return "Identifier";
+            if (lex == ":=") return "Assignment_Op";
+            if (lex == "==" || lex == "=") return "Equal_Op";
+            if (lex == "!=") return "Not_Equal_Op";
+            if (lex == "+") return "Plus_Op";
+            if (lex == "-") return "Minus_Op";
+            if (lex == "*") return "Multiply_Op";
+            if (lex == "/") return "Divide_Op";
+            if (lex == ">") return "Greater_Than_Op";
+            if (lex == "<") return "Less_Than_Op";
+            if (lex == ";") return "Semicolon";
+            if (lex == "(") return "Left_Paren";
+            if (lex == ")") return "Right_Paren";
+            if (lex == "{") return "Left_Brace";
+            if (lex == "}") return "Right_Brace";
+            return "Unknown";
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e) { }
@@ -92,7 +119,7 @@ namespace WinFormsApp1
 
     public class MiniLParser
     {
-        private List<Token> tokens;
+        private readonly List<Token> tokens;
         private int index = 0;
         private Token currentToken;
 
@@ -103,41 +130,63 @@ namespace WinFormsApp1
                 currentToken = tokens[index];
         }
 
+        private bool HasTokens()
+        {
+            return index < tokens.Count;
+        }
+
+        private void MoveNext()
+        {
+            index++;
+            if (index < tokens.Count)
+                currentToken = tokens[index];
+            else
+                currentToken = null;
+        }
+
         private void Match(string expected)
         {
-            if (index < tokens.Count && (currentToken.Value == expected || currentToken.Type == expected))
+            if (HasTokens() && (currentToken.Value == expected || currentToken.Type == expected))
             {
-                index++;
-                if (index < tokens.Count)
-                    currentToken = tokens[index];
+                MoveNext();
             }
             else
             {
-                throw new Exception($"Expected '{expected}' but found '{currentToken?.Value}'");
+                string found = currentToken == null ? "End of input" : currentToken.Value;
+                throw new Exception($"Expected '{expected}' but found '{found}'");
             }
         }
 
         public void ParseProgram()
         {
             ParseStatements();
+
+            // Important validation: no extra tokens are allowed after a valid program.
+            if (HasTokens())
+            {
+                throw new Exception($"Unexpected token '{currentToken.Value}' after end of program.");
+            }
         }
 
         private void ParseStatements()
         {
             ParseStatement();
-            if (index < tokens.Count && currentToken.Value == ";")
+
+            while (HasTokens() && currentToken.Value == ";")
             {
                 Match(";");
-                if (index < tokens.Count && currentToken.Value != "}" && currentToken.Value != "until")
-                {
-                    ParseStatements();
-                }
+
+                // Stop when the current statement list ends.
+                if (!HasTokens() || currentToken.Value == "}" || currentToken.Value == "until" || currentToken.Value == "otherwise")
+                    break;
+
+                ParseStatement();
             }
         }
 
         private void ParseStatement()
         {
-            if (index >= tokens.Count) return;
+            if (!HasTokens()) return;
 
             if (currentToken.Value == "num" || currentToken.Value == "text")
             {
@@ -175,9 +224,10 @@ namespace WinFormsApp1
 
         private void ParseAssignment()
         {
-            if (currentToken.Type != "Identifier")
+            if (!HasTokens() || currentToken.Type != "Identifier")
             {
-                throw new Exception($"Cannot assign value to a {currentToken.Type}. It must be an Identifier.");
+                string found = currentToken == null ? "End of input" : currentToken.Type;
+                throw new Exception($"Cannot assign value to a {found}. It must be an Identifier.");
             }
 
             Match("Identifier");
@@ -188,12 +238,18 @@ namespace WinFormsApp1
         private void ParseCheck()
         {
             Match("check");
-            Match("(");
-            ParseCondition();
-            Match(")");
+
+            // Supports both forms:
+            // check (x > 10) then { y := 1; }
+            // check (x > 10) { y := 1; }
+            ParseConditionWithOptionalParentheses();
+
+            if (HasTokens() && currentToken.Value == "then")
+                Match("then");
+
             ParseBlock();
 
-            if (index < tokens.Count && currentToken.Value == "otherwise")
+            if (HasTokens() && currentToken.Value == "otherwise")
             {
                 Match("otherwise");
                 ParseBlock();
@@ -205,17 +261,18 @@ namespace WinFormsApp1
             Match("repeat");
             ParseBlock();
             Match("until");
-            Match("(");
-            ParseCondition();
-            Match(")");
+            ParseConditionWithOptionalParentheses();
         }
 
         private void ParseBlock()
         {
-            if (currentToken.Value == "{")
+            if (HasTokens() && currentToken.Value == "{")
             {
                 Match("{");
-                ParseStatements();
+
+                if (HasTokens() && currentToken.Value != "}")
+                    ParseStatements();
+
                 Match("}");
             }
             else
@@ -224,25 +281,43 @@ namespace WinFormsApp1
             }
         }
 
+        private void ParseConditionWithOptionalParentheses()
+        {
+            if (HasTokens() && currentToken.Value == "(")
+            {
+                Match("(");
+                ParseCondition();
+                Match(")");
+            }
+            else
+            {
+                ParseCondition();
+            }
+        }
+
         private void ParseCondition()
         {
             ParseExpression();
 
-            if (currentToken.Value == "<" || currentToken.Value == ">" || currentToken.Value == "==" || currentToken.Value == "!=")
+            if (HasTokens() &&
+                (currentToken.Value == "<" || currentToken.Value == ">" ||
+                 currentToken.Value == "=" || currentToken.Value == "==" ||
+                 currentToken.Value == "!="))
             {
                 Match(currentToken.Value);
                 ParseExpression();
             }
             else
             {
-                throw new Exception("Expected Relational Operator (<, >, ==, !=)");
+                throw new Exception("Expected Relational Operator (<, >, =, ==, !=)");
             }
         }
 
         private void ParseExpression()
         {
             ParseTerm();
-            while (index < tokens.Count && (currentToken.Value == "+" || currentToken.Value == "-"))
+
+            while (HasTokens() && (currentToken.Value == "+" || currentToken.Value == "-"))
             {
                 Match(currentToken.Value);
                 ParseTerm();
@@ -252,7 +327,8 @@ namespace WinFormsApp1
         private void ParseTerm()
         {
             ParseFactor();
-            while (index < tokens.Count && (currentToken.Value == "*" || currentToken.Value == "/"))
+
+            while (HasTokens() && (currentToken.Value == "*" || currentToken.Value == "/"))
             {
                 Match(currentToken.Value);
                 ParseFactor();
@@ -261,8 +337,19 @@ namespace WinFormsApp1
 
         private void ParseFactor()
         {
-            if (currentToken.Type == "Identifier") Match("Identifier");
-            else if (currentToken.Type == "Number") Match("Number");
+            if (!HasTokens())
+            {
+                throw new Exception("Expected Identifier, Number, or Expression but found End of input");
+            }
+
+            if (currentToken.Type == "Identifier")
+            {
+                Match("Identifier");
+            }
+            else if (currentToken.Type == "Number")
+            {
+                Match("Number");
+            }
             else if (currentToken.Value == "(")
             {
                 Match("(");
@@ -271,7 +358,7 @@ namespace WinFormsApp1
             }
             else
             {
-                throw new Exception($"Expected Identifier or Number but found {currentToken.Value}");
+                throw new Exception($"Expected Identifier or Number but found '{currentToken.Value}'");
             }
         }
     }
